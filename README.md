@@ -1,4 +1,4 @@
-# MiniC — leksička analiza
+# MiniC - leksička analiza
 
 Nastavni projekat sa dva leksera: **match/consume** i **regex**.
 GUI prikazuje tokene i boji kod prema izabranom lekseru.
@@ -22,11 +22,11 @@ sistemske JDK i Maven instalacije. Direktno: `mvn test` i `mvn javafx:run`.
 
 ## Kod
 
-- `raf.pp.Main` — pokretanje GUI-ja ili komandne linije.
-- `raf.pp.minic.lexer.Token` — vrste tokena, tekst, red i kolona.
-- `raf.pp.minic.lexer.Lexers` — oba leksera i tolerantni režim za bojenje.
-- `raf.pp.minic.MiniC` — izbor leksera, primeri i bojenje.
-- `raf.pp.workbench` — GUI i interfejs sa praznim kasnijim fazama.
+- `raf.pp.Main` - pokretanje GUI-ja ili komandne linije.
+- `raf.pp.minic.lexer.Token` - vrste tokena, tekst, red i kolona.
+- `raf.pp.minic.lexer.Lexers` - oba leksera i tolerantni režim za bojenje.
+- `raf.pp.minic.MiniC` - izbor leksera, primeri i bojenje.
+- `raf.pp.workbench` - GUI i interfejs sa praznim kasnijim fazama.
 
 Oba leksera su u polaznoj verziji, bez rešenja zadataka sa časa.
 Podržavaju celobrojne i jednolinijske string literale, identifikatore,

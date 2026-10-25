@@ -134,7 +134,7 @@ public final class WorkbenchApp extends Application {
         BorderPane.setMargin(status, new Insets(8, 10, 10, 10));
         Scene scene = new Scene(root, 1100, 700);
         scene.getStylesheets().add(getClass().getResource("/editor.css").toExternalForm());
-        stage.setTitle(language.name() + " — leksička analiza");
+        stage.setTitle(language.name() + " - leksička analiza");
         stage.setScene(scene);
         stage.show();
         run.fire();

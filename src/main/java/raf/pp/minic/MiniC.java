@@ -21,7 +21,7 @@ public final class MiniC implements LanguageSystem<Token, Void, Void> {
     private static final List<Example> EXAMPLES = List.of(
             example("01-osnovni.mc", "Osnovni program"),
             example("02-stringovi.mc", "Stringovi"),
-            example("03-nepoznat-znak.mc", "Leksička greška — nepoznat znak"),
+            example("03-nepoznat-znak.mc", "Leksička greška - nepoznat znak"),
             example("04-bez-tacke-zareza.mc", "Program bez tačke i zareza"));
     private static final Pattern COMMENT_OR_STRING = Pattern.compile(
             "\"[^\"\\\\]*\"|//[^\\r\\n]*");
