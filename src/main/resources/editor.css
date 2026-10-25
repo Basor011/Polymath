@@ -1,0 +1,18 @@
+.minic-editor {
+    -fx-font-family: Consolas, "Courier New", monospace;
+    -fx-font-size: 14px;
+    -fx-background-color: white;
+}
+
+.minic-editor .plain { -fx-fill: #202020; }
+.minic-editor .type { -fx-fill: #0033aa; -fx-font-weight: bold; }
+.minic-editor .keyword { -fx-fill: #0000cc; -fx-font-weight: bold; }
+.minic-editor .boolean { -fx-fill: #a31515; }
+.minic-editor .number { -fx-fill: #b22222; }
+.minic-editor .string { -fx-fill: #a31515; }
+.minic-editor .bracket { -fx-fill: #7b2ea1; -fx-font-weight: bold; }
+.minic-editor .punctuation { -fx-fill: #555555; }
+.minic-editor .operator { -fx-fill: #8b4c00; }
+.minic-editor .comment { -fx-fill: #008000; -fx-font-style: italic; }
+.minic-editor .syntax-error { -rtfx-background-color: #ffd4d4; }
+.minic-editor .semantic-error { -rtfx-background-color: #fff0ad; }
