@@ -82,7 +82,7 @@ public final class Lexers {
         }
     }
 
-    /** Regex verzija proverava da string sadrži samo vidljive ASCII znakove. */
+    /** String literal sadrži samo vidljive ASCII znakove. */
     private static void checkString(String text, int line, int column) {
         for (int i = 1; i < text.length() - 1; i++) {
             char c = text.charAt(i);
@@ -129,59 +129,11 @@ public final class Lexers {
                 while (!atEnd() && peek() != '\n') consume();
                 return;
             }
-
-            if (c=='\''){
-                if(atEnd() || peek()=='\'' || peek()=='\n'){
-                    throw new IllegalArgumentException("Nedovrseni karakter");
-                }
-                if (match('\\')){
-                    if(!isEscapeChar(peek())) throw new IllegalArgumentException("Escape bez karaktera koji moze biti u escape");
-                    consume();
-                }
-                else{
-                    consume();
-                }
-                if(!match('\'')){
-                    throw new IllegalArgumentException("Karakter nije zatvoren");
-                }
-                add(CHAR_LITERAL, source.substring(start, current), startLine, startColumn);
-                return;
-            }
-            if (c=='0' && match('x')){
-                if(!isHexDigit(peek())){
-                    throw new IllegalArgumentException("0x nema hex nastavak" + startLine + ":" + startColumn);
-                }
-                while(isHexDigit(peek())) consume();
-
-                add(HEX_LITERAL, source.substring(start, current), startLine, startColumn);
-                return;
-            }
             if (isDigit(c)) {
                 while (isDigit(peek())) consume();
-
-                boolean real = false;
-                if (match('.')){
-                    if (!isDigit(peek())) throw new IllegalArgumentException("Nema deo posle decimalnog zareza");
-                    while (isDigit(peek())) consume();
-                    real = true;
-                }
-
-                if (match('e') || match('E')){
-                    real = true;
-
-                    if (!match('+')) match('-');
-                    if (!isDigit(peek())) throw new IllegalArgumentException("Nema deo E+-");
-                    while (isDigit(peek())) consume();
-                }
-
-
                 String text = source.substring(start, current);
-                // if (!tolerant) checkNumber(text, startLine, startColumn);
-                if(real){
-                    add(REAL_LITERAL, text, startLine, startColumn);
-                } else {
-                    add(NUMBER, text, startLine, startColumn);
-                }
+                if (!tolerant) checkNumber(text, startLine, startColumn);
+                add(NUMBER, text, startLine, startColumn);
                 return;
             }
             if (isIdentStart(c)) {
@@ -191,14 +143,14 @@ public final class Lexers {
                 return;
             }
             if (c == '"') {
-                while (!atEnd() && peek() != '"' && peek() != '\\') consume();
+                while (!atEnd() && peek() != '"' && peek() != '\n' && peek() != '\\') consume();
                 if (atEnd() || peek() != '"') {
                     throw new IllegalArgumentException("Leksička greška " + startLine + ":"
                             + startColumn + ": nezavršen ili neispravan string literal");
                 }
                 consume();
                 String text = source.substring(start, current);
-                //if (!tolerant) checkString(text, startLine, startColumn);
+                if (!tolerant) checkString(text, startLine, startColumn);
                 add(STRING_LITERAL, text, startLine, startColumn);
                 return;
             }
@@ -295,11 +247,6 @@ public final class Lexers {
         }
     }
 
-    private static boolean isEscapeChar(char c) {
-        return c == 'n' || c == 't' || c == 'r' || c == '0'
-                || c == '\\' || c == '\'' || c == '"';
-    }
-    private static boolean isHexDigit(char c) {return '0' <= c && c <= '9' || 'A' <= c && c <= 'F' || 'a' <= c && c <= 'f'; }
     private static boolean isDigit(char c) { return c >= '0' && c <= '9'; }
     private static boolean isIdentStart(char c) {
         return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_';

@@ -9,7 +9,6 @@ public record Token(Kind kind, String lexeme, int line, int column) {
         ASSIGN, EQUAL_EQUAL, BANG, BANG_EQUAL,
         LESS, LESS_EQUAL, GREATER, GREATER_EQUAL,
         PLUS, MINUS, STAR, SLASH,
-        EOF,
-        HEX_LITERAL, CHAR_LITERAL, REAL_LITERAL
+        EOF
     }
 }

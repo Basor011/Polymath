@@ -67,32 +67,12 @@ final class LexerTest {
         }
     }
 
-    @Test void consumePrepoznajeDodatneLiteraleICuvaCeoTekst() {
-        var tokens = Lexers.consume("0xAb19 'a' '\\n' '\\\\' '\\\'' 2.4444 1e7 1e+7 1e-7 2.5E-3");
-        assertEquals(List.of(HEX_LITERAL, CHAR_LITERAL, CHAR_LITERAL, CHAR_LITERAL, CHAR_LITERAL,
-                REAL_LITERAL, REAL_LITERAL, REAL_LITERAL, REAL_LITERAL, REAL_LITERAL, EOF),
-                tokens.stream().map(Token::kind).toList());
-        assertEquals("2.4444", tokens.get(5).lexeme());
-        assertEquals("2.5E-3", tokens.get(9).lexeme());
-    }
-
-    @Test void consumeOdbijaNedovrseneLiterale() {
-        for (String source : List.of("0x", "0xG", "''", "'ab'", "'\\q'", "'", "12e+", "5.")) {
-            assertThrows(IllegalArgumentException.class, () -> Lexers.consume(source), source);
+    @Test void osnovniStringoviOdbijajuNoviRedEscapeINezavrsenLiteral() {
+        for (String source : List.of("\"nezavrsen", "\"prvi\ndrugi\"", "\"a\\nb\"")) {
+            for (String lexer : List.of("consume", "regex")) {
+                assertThrows(IllegalArgumentException.class, () -> language.lex(source, lexer), source);
+            }
         }
-        for (String lexer : List.of("consume", "regex")) {
-            assertThrows(IllegalArgumentException.class, () -> language.lex("\"nezavrsen", lexer));
-        }
-    }
-
-    @Test void viselinijskiStringCuvaPozicijeIBojenjeOriginalnogCrLfTeksta() {
-        String source = "\"prvi\r\n// tekst\"\r\nreturn";
-        var tokens = Lexers.consume(source);
-        assertEquals(new Token(STRING_LITERAL, "\"prvi\n// tekst\"", 1, 1), tokens.getFirst());
-        assertEquals(new Token(RETURN, "return", 3, 1), tokens.get(1));
-        var styles = language.highlight(source, "consume");
-        assertTrue(styles.contains(new LanguageSystem.StyleRange(0, source.indexOf('"', 1) + 1, "string")));
-        assertFalse(styles.stream().anyMatch(range -> range.style().equals("comment")));
     }
 
     @Test void kasnijeFazeSuPrazneASviPrimeriSuDostupni() {
@@ -106,19 +86,17 @@ final class LexerTest {
         assertTrue(language.parse("@", List.of(), "none").isEmpty());
         assertTrue(language.analyzeSemantic(null, "none").isEmpty());
         assertTrue(language.generate(null, "none").isEmpty());
-        assertEquals(5, language.examples().size());
+        assertEquals(4, language.examples().size());
         for (var example : language.examples()) {
             if (example.id().equals("03-nepoznat-znak.mc")) continue;
             assertFalse(language.lex(example.source(), "consume").isEmpty());
-            if (!example.id().equals("05-literali.mc")) {
-                assertEquals(language.lex(example.source(), "consume"), language.lex(example.source(), "regex"));
-            }
+            assertEquals(language.lex(example.source(), "consume"), language.lex(example.source(), "regex"));
         }
     }
 
-    @Test void regexProveravaOpsegBrojaARezultatLexeraJeNepromenljiv() {
-        assertThrows(IllegalArgumentException.class, () -> Lexers.regex("2147483648"));
+    @Test void obaLexeraProveravajuOpsegBrojaIVracajuNepromenljivRezultat() {
         for (String lexer : List.of("consume", "regex")) {
+            assertThrows(IllegalArgumentException.class, () -> language.lex("2147483648", lexer));
             assertThrows(UnsupportedOperationException.class,
                     () -> language.lex("1", lexer).clear());
         }

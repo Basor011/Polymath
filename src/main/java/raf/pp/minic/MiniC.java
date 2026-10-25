@@ -22,8 +22,7 @@ public final class MiniC implements LanguageSystem<Token, Void, Void> {
             example("01-osnovni.mc", "Osnovni program"),
             example("02-stringovi.mc", "Stringovi"),
             example("03-nepoznat-znak.mc", "Leksička greška — nepoznat znak"),
-            example("04-bez-tacke-zareza.mc", "Program bez tačke i zareza"),
-            example("05-literali.mc", "Consume — dodatni literali"));
+            example("04-bez-tacke-zareza.mc", "Program bez tačke i zareza"));
     private static final Pattern COMMENT_OR_STRING = Pattern.compile(
             "\"[^\"\\\\]*\"|//[^\\r\\n]*");
 
@@ -88,13 +87,14 @@ public final class MiniC implements LanguageSystem<Token, Void, Void> {
             case INT, BOOL, STRING -> "type";
             case IF, ELSE, WHILE, PRINT, RETURN -> "keyword";
             case TRUE, FALSE -> "boolean";
-            case NUMBER, HEX_LITERAL, REAL_LITERAL -> "number";
-            case STRING_LITERAL, CHAR_LITERAL -> "string";
+            case NUMBER -> "number";
+            case STRING_LITERAL -> "string";
             case LPAREN, RPAREN, LBRACE, RBRACE -> "bracket";
             case COMMA, SEMICOLON -> "punctuation";
             case ASSIGN, EQUAL_EQUAL, BANG, BANG_EQUAL, LESS, LESS_EQUAL,
                     GREATER, GREATER_EQUAL, PLUS, MINUS, STAR, SLASH -> "operator";
             case IDENT, EOF -> null;
+            default -> "number";
         };
     }
 

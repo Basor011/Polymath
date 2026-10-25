@@ -15,7 +15,6 @@ projekat i pokrenuti cilj `javafx:run`.
 .\run.ps1 test
 .\run.ps1 cli
 .\run.ps1 cli -Lexer regex
-.\run.ps1 cli -File src/main/resources/examples/05-literali.mc
 ```
 
 Skripta koristi alate iz susednog foldera `.tools` ako postoje, inače
@@ -29,13 +28,15 @@ sistemske JDK i Maven instalacije. Direktno: `mvn test` i `mvn javafx:run`.
 - `raf.pp.minic.MiniC` — izbor leksera, primeri i bojenje.
 - `raf.pp.workbench` — GUI i interfejs sa praznim kasnijim fazama.
 
-Consume verzija zadržava dopune sa časa: heksadecimalne i karakter literale,
-višelinijske stringove i realne brojeve sa opcionim eksponentom.
-Regex verzija ostaje osnovna. Razlikuju se i po proveri opsega celog broja:
-regex ga proverava, dok je u consume verziji ta provera zakomentarisana.
+Oba leksera su u polaznoj verziji, bez rešenja zadataka sa časa.
+Podržavaju celobrojne i jednolinijske string literale, identifikatore,
+ključne reči, operatore i komentare. Stringovi nemaju escape sekvence.
+
+Rešenja se objavljuju zasebno kao dva fajla: `Lexers.java` i `Token.java`.
+Za isprobavanje rešenja zameniti istoimene fajlove u `src/main/java/raf/pp/minic/lexer`.
 
 `Učitaj primer` nudi osnovni program, stringove, nepoznat znak, program bez
-tačke i zareza i dodatne literale. Program bez tačke i zareza daje tokene
+tačke i zareza. Program bez tačke i zareza daje tokene
 bez sintaksne greške, jer sintaksna analiza nije implementirana.
 
 Token čuva tekst literala. Ovaj projekat ne računa izraze i ne izvršava kod.
