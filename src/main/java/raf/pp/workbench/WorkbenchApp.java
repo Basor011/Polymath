@@ -6,6 +6,7 @@ import javafx.application.Application;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -23,40 +24,60 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.CodeArea;
+import org.fxmisc.richtext.LineNumberFactory;
 
-/** Prozor za leksičku analizu; kasnije faze ostaju prazne. */
+
 public final class WorkbenchApp extends Application {
-    private static LanguageSystem<?, ?, ?> configuredLanguage;
+    private static List<LanguageSystem<?, ?, ?>> configuredLanguages;
 
-    public static void open(LanguageSystem<?, ?, ?> language) {
-        configuredLanguage = language;
+    public static void open(List<LanguageSystem<?, ?, ?>> languages) {
+        configuredLanguages = List.copyOf(languages);
         Application.launch(WorkbenchApp.class);
     }
 
     @Override public void start(Stage stage) {
-        LanguageSystem<?, ?, ?> language = configuredLanguage;
-        if (language == null) throw new IllegalStateException("Jezik nije priključen");
+        List<LanguageSystem<?, ?, ?>> languages = configuredLanguages;
+        if (languages == null || languages.isEmpty()) throw new IllegalStateException("Nijedan jezik nije priključen");
+        LanguageSystem<?, ?, ?> first = languages.getFirst();
+
+        ComboBox<LanguageSystem<?, ?, ?>> languageBox = new ComboBox<>();
+        languageBox.getItems().addAll(languages);
+        languageBox.setConverter(new StringConverter<LanguageSystem<?, ?, ?>>() {
+            @Override public String toString(LanguageSystem<?, ?, ?> language) {
+                return language == null ? "" : language.name();
+            }
+            @Override public LanguageSystem<?, ?, ?> fromString(String text) { return null; }
+        });
+        languageBox.setValue(first);
+
         CodeArea source = new CodeArea();
         source.getStyleClass().add("minic-editor");
-        source.replaceText(language.sample());
+        source.replaceText(first.sample());
+        source.setParagraphGraphicFactory(LineNumberFactory.get(source));
+        source.replaceText(first.sample());
         TextArea tokens = outputArea();
         TextArea ast = outputArea();
         TextArea semantic = outputArea();
         TextArea generated = outputArea();
         Label status = new Label("Spremno");
-        ComboBox<LanguageSystem.Choice> lexer = choices(language.lexers());
-        source.textProperty().addListener((obs, oldText, newText) ->
-                highlight(source, language, lexer.getValue().id()));
+        ComboBox<LanguageSystem.Choice> lexer = choices(first.lexers());
+
+        source.textProperty().addListener((obs, oldText, newText) -> {
+            if (lexer.getValue() != null) highlight(source, languageBox.getValue(), lexer.getValue().id());
+        });
         lexer.valueProperty().addListener((obs, previous, chosen) -> {
-            highlight(source, language, chosen.id());
+            if (chosen == null) return;   // nastaje privremeno kad se lista lexera menja
+            highlight(source, languageBox.getValue(), chosen.id());
             tokens.clear();
             status.setText("Podešavanja promenjena. Pokreni analize.");
         });
 
         Button configure = new Button("Podesi analize");
         configure.setOnAction(event -> {
+            LanguageSystem<?, ?, ?> language = languageBox.getValue();
             ComboBox<LanguageSystem.Choice> selectedLexer = choices(language.lexers());
             selectedLexer.setValue(lexer.getValue());
             GridPane grid = new GridPane();
@@ -81,6 +102,7 @@ public final class WorkbenchApp extends Application {
         Button run = new Button("Pokreni analize");
         run.setDefaultButton(true);
         run.setOnAction(event -> {
+            LanguageSystem<?, ?, ?> language = languageBox.getValue();
             tokens.clear();
             ast.clear();
             semantic.clear();
@@ -98,6 +120,7 @@ public final class WorkbenchApp extends Application {
 
         Button example = new Button("Učitaj primer");
         example.setOnAction(event -> {
+            LanguageSystem<?, ?, ?> language = languageBox.getValue();
             ChoiceDialog<LanguageSystem.Example> dialog = new ChoiceDialog<>(
                     language.examples().getFirst(), language.examples());
             dialog.initOwner(stage);
@@ -110,7 +133,21 @@ public final class WorkbenchApp extends Application {
                 status.setText("Učitan: " + chosen.label() + ". Pokreni analize.");
             });
         });
-        HBox toolbar = new HBox(10, new Label(language.name()), configure, run, example);
+
+        // Promena jezika: nova lista lexera, primer tog jezika, odmah pokreni analizu.
+        languageBox.valueProperty().addListener((obs, previous, chosen) -> {
+            if (chosen == null) return;
+            lexer.getItems().setAll(chosen.lexers());
+            lexer.setValue(chosen.lexers().getFirst());
+            source.replaceText(chosen.sample());
+            stage.setTitle(chosen.name() + " - leksička analiza");
+            run.fire();
+        });
+
+        // Padajući meni jezika se vidi samo ako je priključeno više od jednog jezika.
+        Node languagePicker = languages.size() > 1
+                ? new HBox(6, new Label("Jezik:"), languageBox) : new Label(first.name());
+        HBox toolbar = new HBox(10, languagePicker, configure, run, example);
         toolbar.setPadding(new Insets(10));
         TabPane outputs = new TabPane(tab("Tokeni", tokens), tab("AST", ast),
                 tab("Semantika", semantic), tab("Generisanje", generated));
@@ -134,7 +171,7 @@ public final class WorkbenchApp extends Application {
         BorderPane.setMargin(status, new Insets(8, 10, 10, 10));
         Scene scene = new Scene(root, 1100, 700);
         scene.getStylesheets().add(getClass().getResource("/editor.css").toExternalForm());
-        stage.setTitle(language.name() + " - leksička analiza");
+        stage.setTitle(first.name() + " - leksička analiza");
         stage.setScene(scene);
         stage.show();
         run.fire();

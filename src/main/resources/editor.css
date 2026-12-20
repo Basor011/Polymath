@@ -16,3 +16,11 @@
 .minic-editor .comment { -fx-fill: #008000; -fx-font-style: italic; }
 .minic-editor .syntax-error { -rtfx-background-color: #ffd4d4; }
 .minic-editor .semantic-error { -rtfx-background-color: #fff0ad; }
+
+.minic-editor .line-number {
+    -fx-fill: #7c7c7c; /* Boja brojeva linija */
+    -fx-font-family: monospace;
+    -fx-font-size: 12pt;
+    -fx-background-color: white; /* Pozadina lajsne sa brojevima (opciono) */
+    -fx-padding: 0 5 0 5;
+}

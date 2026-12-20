@@ -1,0 +1,3 @@
+int x = 5;
+printf("nezavrsen string);
+print("ovaj red se ne stize")

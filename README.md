@@ -7,8 +7,27 @@ Nema Aritmetike, ANTLR-a ni izvršavanja programa.
 
 ## Pokretanje
 
-Potrebni su JDK 21 i Maven. U IntelliJ-u otvoriti ovaj folder kao Maven
-projekat i pokrenuti cilj `javafx:run`.
+Oba MiniC projekta koriste **JDK 21** i **Maven 3.9.11**.
+Maven Wrapper sam preuzima Maven, pa zasebna instalacija Mavena nije potrebna.
+Za prvo preuzimanje JDK-a i biblioteka potreban je internet.
+
+1. U IntelliJ-u otvoriti `pom.xml` kao projekat.
+2. Otvoriti `.sdkmanrc` i izabrati **Download JDK** za Eclipse Temurin 21.
+   Ako nema ponuđenog dugmeta: **File > Project Structure > Project SDK >
+   Download JDK**, verzija **21**. Novija ažuriranja JDK-a 21 takođe rade.
+3. Sačekati da Maven učita biblioteke. Project SDK, Maven Importer i Maven
+   Runner treba da koriste isti JDK 21 (opcija **Project JDK**).
+4. Izabrati konfiguraciju **MiniC** i kliknuti **Run**. Konfiguracija
+   **Install** pokreće Maven `install`, uključujući testove.
+
+U terminalu IntelliJ-a može i:
+
+```powershell
+.\mvnw.cmd install
+.\mvnw.cmd javafx:run
+```
+
+PowerShell skripta sama pronalazi JDK 21, uključujući IntelliJ preuzimanja:
 
 ```powershell
 .\run.ps1 gui
@@ -17,8 +36,9 @@ projekat i pokrenuti cilj `javafx:run`.
 .\run.ps1 cli -Lexer regex
 ```
 
-Skripta koristi alate iz susednog foldera `.tools` ako postoje, inače
-sistemske JDK i Maven instalacije. Direktno: `mvn test` i `mvn javafx:run`.
+Skripta proverava `JAVA_HOME`, susedni folder `.tools`, IntelliJ folder
+`.jdks` i uobičajene sistemske instalacije. Maven odbija pokretanje builda
+sa drugom glavnom verzijom JDK-a i prikazuje poruku kako da se podesi JDK 21.
 
 ## Kod
 

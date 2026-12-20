@@ -1,0 +1,21 @@
+#include <stdio.h>
+int main() {
+    int x = 5;
+    printf("x = %d\n", x);
+    return 0;
+}
+
+public class Hello {
+    public static void main(String[] args) {
+        String s = "Zdravo";
+        System.out.println(s);
+    }
+}
+
+def fib(n):
+    # racuna n-ti Fibonacijev broj
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(10))

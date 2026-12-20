@@ -7,10 +7,11 @@ param(
 )
 
 $portable = Join-Path $PSScriptRoot '..\.tools'
-$jdk = Join-Path $portable 'jdk21\jdk-21.0.12.1+1'
-$maven = Join-Path $portable 'maven\apache-maven-3.9.11\bin\mvn.cmd'
-if (Test-Path -LiteralPath $jdk) { $env:JAVA_HOME = (Resolve-Path $jdk).Path }
-if (-not (Test-Path -LiteralPath $maven)) { $maven = 'mvn' }
+if (-not (Test-Path -LiteralPath $portable)) {
+    $portable = Join-Path $PSScriptRoot '..\..\.tools'
+}
+. (Join-Path $PSScriptRoot '.mvn\use-jdk.ps1')
+$maven = Join-Path $PSScriptRoot 'mvnw.cmd'
 $mavenArgs = @()
 $repo = Join-Path $portable 'm2'
 if (Test-Path -LiteralPath $repo) { $mavenArgs += "-Dmaven.repo.local=$repo" }
