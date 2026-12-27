@@ -3,12 +3,11 @@ import java.util.List;
 
 import raf.pp.lang.Lang;
 import raf.pp.lang.LangToken;
-import raf.pp.minic.lexer.Token;
 
 public final class Ast {
     private Ast() {}
 
-    public enum Op { ADD, SUB, MUL, DIV, LT, LE, GT, GE, EQ, NE, AND, OR, NOT, NEG }
+    public enum Op { ADD, SUB, MUL, DIV, FLOORDIV, LT, LE, GT, GE, EQ, NE, AND, OR, NOT, NEG }
 
     public record Program(List<FunctionDeclaration> functions) {
         public Program { functions = List.copyOf(functions); }
@@ -90,7 +89,7 @@ public final class Ast {
             }
             case Return returned -> {
                 line(out, depth, "Return");
-                formatExpr(returned.value(), out, depth + 1);
+                if (returned.value() != null) formatExpr(returned.value(), out, depth + 1);
             }
             case If branch -> {
                 line(out, depth, "If");

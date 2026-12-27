@@ -40,4 +40,5 @@ public interface LanguageSystem<T, A, S> {
     default Optional<String> generate(S analysis, String generatorId) {
         return Optional.empty();
     }
+    default String formatAst(A ast) { return String.valueOf(ast); }
 }

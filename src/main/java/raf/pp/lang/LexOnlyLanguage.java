@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import raf.pp.ast.Ast;
 import raf.pp.workbench.LanguageSystem;
 
 /**
@@ -15,7 +16,7 @@ import raf.pp.workbench.LanguageSystem;
  * Kada dođu parser i semantika, jezik samo pregazi parsers()/parse()/analyzeSemantic()...
  * (menja se Void u tip stabla), a leksički deo ostaje isti.
  */
-public abstract class LexOnlyLanguage implements LanguageSystem<LangToken, Void, Void> {
+public abstract class LexOnlyLanguage implements LanguageSystem<LangToken, Ast.Program, Void> {
     private static final List<Choice> LEXERS = List.of(
             new Choice("consume", "match / consume"),
             new Choice("none", "bez leksičke analize"));
@@ -31,6 +32,7 @@ public abstract class LexOnlyLanguage implements LanguageSystem<LangToken, Void,
     /** Ključne reči koje se boje kao tipovi (int, boolean...). */
     protected Set<String> typeKeywords() { return Set.of(); }
 
+    @Override public String formatAst(Ast.Program ast) { return Ast.format(ast); }
     @Override public List<Choice> lexers() { return LEXERS; }
 
     @Override public List<LangToken> lex(String source, String lexerId) {

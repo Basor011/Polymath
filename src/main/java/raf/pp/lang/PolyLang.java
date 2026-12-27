@@ -1,6 +1,12 @@
 package raf.pp.lang;
 
+import raf.pp.ast.Ast;
+import raf.pp.parser.CParser;
+import raf.pp.parser.JavaParser;
+import raf.pp.parser.ParseException;
+
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -22,6 +28,29 @@ public final class PolyLang extends LexOnlyLanguage {
             example("mix-02-linija-po-linija.txt", "Mešano: jezik se menja iz linije u liniju"),
             example("mix-03-visolinijske-konstrukcije.txt", "Mešano: text block, blok komentar, trostruki string"),
             example("mix-04-greska.txt", "Mešano: leksička greška u C liniji"));
+
+
+    private static final List<Choice> PARSERS = List.of(
+            new Choice("descent", "rekurzivni spust"),
+            new Choice("none", "bez sintaksne analize"));
+
+    @Override public List<Choice> parsers() { return PARSERS; }
+
+    /** Privremeno: ceo fajl mora biti jedan jezik; Segmenter u Fazi 6 razvrstava tokene po jeziku. */
+    @Override public Optional<Ast.Program> parse(String source, List<LangToken> tokens, String parserId) {
+        if (parserId.equals("none") || tokens.isEmpty()) return Optional.empty();
+        Lang lang = tokens.getFirst().lang();
+        for (LangToken token : tokens) {
+            if (token.kind() != LangToken.Kind.EOF && token.lang() != lang) {
+                throw new ParseException(token, "mešani jezici još nisu podržani u parseru");
+            }
+        }
+        return Optional.of(switch (lang == null ? Lang.C : lang) {
+            case C -> new CParser(tokens).parse();
+            case JAVA -> new JavaParser(tokens).parse();
+            case PYTHON -> throw new ParseException(tokens.getFirst(), "Python parser još ne postoji");
+        });
+    }
 
     @Override public String name() { return "C / Java / Python (automatski)"; }
     @Override public String sample() { return EXAMPLES.getFirst().source(); }
