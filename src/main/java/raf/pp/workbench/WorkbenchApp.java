@@ -1,6 +1,7 @@
 package raf.pp.workbench;
 
 import java.util.List;
+import java.util.Optional;
 
 import javafx.application.Application;
 import javafx.beans.property.IntegerProperty;
@@ -38,7 +39,8 @@ public final class WorkbenchApp extends Application {
         Application.launch(WorkbenchApp.class);
     }
     private static <T, A> void analyze(LanguageSystem<T, A, ?> language, String source,
-                                       String lexerId, String parserId, TextArea tokenOutput, TextArea astOutput) {
+                                       String lexerId, String parserId, String semanticId,
+                                       TextArea tokenOutput, TextArea astOutput, TextArea semanticOutput) {
         List<T> tokens;
         try {
             tokens = language.lex(source, lexerId);
@@ -50,11 +52,20 @@ public final class WorkbenchApp extends Application {
         for (T token : tokens) text.append(language.formatToken(token)).append('\n');
         tokenOutput.setText(text.toString());
         if (tokens.isEmpty() || parserId.equals("none")) return;
+        Optional<A> tree;
         try {                                         // sintaksna greška ide u tab AST, tokeni ostaju vidljivi
-            language.parse(source, tokens, parserId)
-                    .ifPresent(tree -> astOutput.setText(language.formatAst(tree)));
+            tree = language.parse(source, tokens, parserId);
         } catch (IllegalArgumentException ex) {
             astOutput.setText(ex.getMessage());
+            throw ex;
+        }
+        if (tree.isEmpty()) return;
+        astOutput.setText(language.formatAst(tree.get()));
+        try {                                         // semantička greška ide u tab Semantika, AST ostaje
+            language.analyzeSemantic(tree.get(), semanticId)
+                    .ifPresent(analysis -> semanticOutput.setText(analysis.toString()));
+        } catch (IllegalArgumentException ex) {
+            semanticOutput.setText(ex.getMessage());
             throw ex;
         }
     }
@@ -87,6 +98,7 @@ public final class WorkbenchApp extends Application {
         Label status = new Label("Spremno");
         ComboBox<LanguageSystem.Choice> lexer = choices(first.lexers());
         ComboBox<LanguageSystem.Choice> parser = choices(first.parsers());
+        ComboBox<LanguageSystem.Choice> analyzer = choices(first.semanticAnalyzers());
 
         source.textProperty().addListener((obs, oldText, newText) -> {
             if (lexer.getValue() != null) highlight(source, languageBox.getValue(), lexer.getValue().id());
@@ -105,33 +117,36 @@ public final class WorkbenchApp extends Application {
 
         Button configure = new Button("Podesi analize");
         configure.setOnAction(event -> {
-                    LanguageSystem<?, ?, ?> language = languageBox.getValue();
-                    ComboBox<LanguageSystem.Choice> selectedLexer = choices(language.lexers());
-                    selectedLexer.setValue(lexer.getValue());
-                    ComboBox<LanguageSystem.Choice> selectedParser = choices(language.parsers());
-                    selectedParser.setValue(parser.getValue());
-                    GridPane grid = new GridPane();
-                    grid.setHgap(12);
-                    grid.setVgap(12);
-                    grid.setPadding(new Insets(12));
-                    grid.addRow(0, new Label("Leksička analiza:"), selectedLexer);
-                    grid.addRow(1, new Label("Sintaksna analiza:"), selectedParser);
-                    grid.addRow(2, new Label("Semantička analiza:"), choices(language.semanticAnalyzers()));
-                    grid.addRow(3, new Label("Generisanje:"), choices(language.generators()));
-                    Dialog<Boolean> dialog = new Dialog<>();
-                    dialog.initOwner(stage);
-                    dialog.setTitle("Podesi analize");
-                    dialog.getDialogPane().setContent(grid);
-                    ButtonType save = new ButtonType("Sačuvaj", ButtonBar.ButtonData.OK_DONE);
-                    dialog.getDialogPane().getButtonTypes().addAll(save,
-                            new ButtonType("Otkaži", ButtonBar.ButtonData.CANCEL_CLOSE));
-                    dialog.setResultConverter(button -> button == save);
-                    dialog.showAndWait().ifPresent(saved -> {
-                        if (!saved) return;
-                        lexer.setValue(selectedLexer.getValue());
-                        parser.setValue(selectedParser.getValue());
-                    });
-                });
+            LanguageSystem<?, ?, ?> language = languageBox.getValue();
+            ComboBox<LanguageSystem.Choice> selectedLexer = choices(language.lexers());
+            selectedLexer.setValue(lexer.getValue());
+            ComboBox<LanguageSystem.Choice> selectedParser = choices(language.parsers());
+            selectedParser.setValue(parser.getValue());
+            ComboBox<LanguageSystem.Choice> selectedAnalyzer = choices(language.semanticAnalyzers());
+            selectedAnalyzer.setValue(analyzer.getValue());
+            GridPane grid = new GridPane();
+            grid.setHgap(12);
+            grid.setVgap(12);
+            grid.setPadding(new Insets(12));
+            grid.addRow(0, new Label("Leksička analiza:"), selectedLexer);
+            grid.addRow(1, new Label("Sintaksna analiza:"), selectedParser);
+            grid.addRow(2, new Label("Semantička analiza:"), selectedAnalyzer);
+            grid.addRow(3, new Label("Generisanje:"), choices(language.generators()));
+            Dialog<Boolean> dialog = new Dialog<>();
+            dialog.initOwner(stage);
+            dialog.setTitle("Podesi analize");
+            dialog.getDialogPane().setContent(grid);
+            ButtonType save = new ButtonType("Sačuvaj", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().addAll(save,
+                    new ButtonType("Otkaži", ButtonBar.ButtonData.CANCEL_CLOSE));
+            dialog.setResultConverter(button -> button == save);
+            dialog.showAndWait().ifPresent(saved -> {
+                if (!saved) return;
+                lexer.setValue(selectedLexer.getValue());
+                parser.setValue(selectedParser.getValue());
+                analyzer.setValue(selectedAnalyzer.getValue());
+            });
+        });
 
         Button run = new Button("Pokreni analize");
         run.setDefaultButton(true);
@@ -144,7 +159,7 @@ public final class WorkbenchApp extends Application {
             highlight(source, language, lexer.getValue().id());
             try {
                 analyze(language, source.getText(), lexer.getValue().id(),
-                        parser.getValue().id(), tokens, ast);
+                        parser.getValue().id(), analyzer.getValue().id(), tokens, ast, semantic);
                 status.setText(parser.getValue().id().equals("none")
                         ? "Leksička analiza uspešna." : "Analiza uspešna.");
             } catch (IllegalArgumentException ex) {
@@ -175,6 +190,8 @@ public final class WorkbenchApp extends Application {
             lexer.setValue(chosen.lexers().getFirst());
             parser.getItems().setAll(chosen.parsers());
             parser.setValue(chosen.parsers().getFirst());
+            analyzer.getItems().setAll(chosen.semanticAnalyzers());
+            analyzer.setValue(chosen.semanticAnalyzers().getFirst());
             source.replaceText(chosen.sample());
             stage.setTitle(chosen.name() + " - leksička analiza");
             run.fire();

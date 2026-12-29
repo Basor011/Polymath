@@ -18,6 +18,9 @@ final class ExpressionParser {
     private final ParserBase p;
     private final List<Map<String, Op>> levels;   // od najslabijeg ka najjačem vezivanju
     private final Map<String, Op> unary;
+    private int comparisonLevel = -1;
+
+    void pythonRules(int comparisonLevel) { this.comparisonLevel = comparisonLevel; }
 
     ExpressionParser(ParserBase parser, List<Map<String, Op>> levels, Map<String, Op> unary) {
         this.p = parser;
@@ -30,11 +33,18 @@ final class ExpressionParser {
     // binary(i) = binary(i+1) { op_i binary(i+1) } ;   posle poslednjeg nivoa dolazi unary
     private Ast.Expr binary(int level) {
         if (level == levels.size()) return unary();
+        if (level == comparisonLevel && p.checkKeyword("not")) {
+            LangToken op = p.advance();
+            return new Ast.Unary(Op.NOT, op, binary(level));
+        }
         Map<String, Op> operators = levels.get(level);
         Ast.Expr left = binary(level + 1);
         while (isOperator(operators)) {
             LangToken op = p.advance();
             left = new Ast.Binary(left, operators.get(op.lexeme()), op, binary(level + 1));
+            if (level == comparisonLevel && isOperator(operators)) {
+                throw p.error(p.peek(), "ulančana poređenja (a < b < c) nisu podržana");
+            }
         }
         return left;
     }
@@ -56,7 +66,11 @@ final class ExpressionParser {
     private Ast.Expr primary() {
         if (p.matchKind(INT_LITERAL)) return new Ast.IntLiteral(Literals.intValue(p.previous()));
         if (p.checkKind(STRING_LITERAL)) {
-            if (p.peek().lexeme().startsWith("\"\"\"")) throw p.error(p.peek(), "text block nije podržan");
+            String s = p.peek().lexeme();
+            boolean prefixed = !s.startsWith("\"") && !s.startsWith("'");   // f"", r"", b""
+            if (prefixed || s.startsWith("\"\"\"") || s.startsWith("'''")) {
+                throw p.error(p.peek(), "podržan je samo običan string literal");
+            }
             return new Ast.StringLiteral(Literals.stringValue(p.advance()));
         }
         if (p.matchKind(BOOL_LITERAL)) {

@@ -6,7 +6,15 @@ import raf.pp.lang.LangToken;
 public final class ParseException extends IllegalArgumentException {
     public ParseException(LangToken token, String message) {
         super("Sintaksna greška " + token.line() + ":" + token.column() + " kod '"
-                + (token.kind() == LangToken.Kind.EOF ? "EOF" : token.lexeme()) + "'"
+                + (describe(token)) + "'"
                 + (token.lang() == null ? "" : " [" + token.lang().tag() + "]") + ": " + message);
     }
+
+    private static String describe(LangToken token) {
+        return switch (token.kind()) {
+            case EOF, NEWLINE, INDENT, DEDENT -> token.kind().name();
+            default -> token.lexeme();
+        };
+    }
 }
+

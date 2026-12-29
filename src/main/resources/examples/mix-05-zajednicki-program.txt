@@ -1,0 +1,21 @@
+def square(x):
+    return x * x
+
+#include <stdio.h>
+int twice(int a) {
+    return square(a) + square(a);
+}
+
+public class Helper {
+    static boolean big(int n) {
+        return n > 10;
+    }
+}
+
+int main() {
+    int y = twice(3);
+    if (big(y)) {
+        print(y);
+    }
+    return 0;
+}

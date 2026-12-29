@@ -1,9 +1,9 @@
 package raf.pp.lang;
 
 import raf.pp.ast.Ast;
-import raf.pp.parser.CParser;
-import raf.pp.parser.JavaParser;
-import raf.pp.parser.ParseException;
+import raf.pp.parser.*;
+import raf.pp.semantics.Analysis;
+import raf.pp.semantics.SemanticAnalyzer;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,20 +36,9 @@ public final class PolyLang extends LexOnlyLanguage {
 
     @Override public List<Choice> parsers() { return PARSERS; }
 
-    /** Privremeno: ceo fajl mora biti jedan jezik; Segmenter u Fazi 6 razvrstava tokene po jeziku. */
     @Override public Optional<Ast.Program> parse(String source, List<LangToken> tokens, String parserId) {
         if (parserId.equals("none") || tokens.isEmpty()) return Optional.empty();
-        Lang lang = tokens.getFirst().lang();
-        for (LangToken token : tokens) {
-            if (token.kind() != LangToken.Kind.EOF && token.lang() != lang) {
-                throw new ParseException(token, "mešani jezici još nisu podržani u parseru");
-            }
-        }
-        return Optional.of(switch (lang == null ? Lang.C : lang) {
-            case C -> new CParser(tokens).parse();
-            case JAVA -> new JavaParser(tokens).parse();
-            case PYTHON -> throw new ParseException(tokens.getFirst(), "Python parser još ne postoji");
-        });
+        return Optional.of(new PolyParser(tokens).parse());
     }
 
     @Override public String name() { return "C / Java / Python (automatski)"; }
@@ -76,5 +65,14 @@ public final class PolyLang extends LexOnlyLanguage {
             default -> throw new IllegalArgumentException("Nepoznat lexer: " + lexerId);
         };
         return PolyLexer.scan(source, tolerant, comments, forced);
+    }
+
+    @Override public List<Choice> semanticAnalyzers() {
+        return List.of(new Choice("full", "imena, funkcije i tipovi"),
+                new Choice("none", "bez semantičke analize"));
+    }
+
+    @Override public Optional<Analysis> analyzeSemantic(Ast.Program ast, String analyzerId) {
+        return analyzerId.equals("none") ? Optional.empty() : Optional.of(SemanticAnalyzer.analyze(ast));
     }
 }

@@ -54,7 +54,7 @@ public final class Ast {
             for (int i = 0; i < function.parameters().size(); i++) {
                 if (i > 0) header.append(", ");
                 Parameter parameter = function.parameters().get(i);
-                header.append(parameter.type().lexeme()).append(' ')
+                header.append(typeName(parameter.type())).append(' ')
                         .append(parameter.name().lexeme());
             }
             line(out, 1, header.append(')').toString());

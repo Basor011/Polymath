@@ -3,7 +3,7 @@ package raf.pp.lang;
 import java.util.List;
 import java.util.Set;
 
-/** Java: za sada samo leksička analiza. */
+
 public final class JavaLang extends LexOnlyLanguage {
     private static final Set<String> TYPES =
             Set.of("boolean", "byte", "char", "short", "int", "long", "float", "double", "void");

@@ -9,7 +9,7 @@ import static raf.pp.lang.LangToken.Kind.*;
 
 /**
  * Leksička analiza Jave (match/consume stil).
- * Ne podržava: \\uXXXX van literala (javac ih prepisuje pre leksiranja) i heksadekadne realne literale.
+ * Ne podržava: \\uXXXX van literala (javac ih prepisuje pre leksiranja)
  * Kontekstualne ključne reči (var, record, sealed, permits, yield...) ostaju IDENT; to rešava parser.
  * Operatori '>>' i '>>>' se leksiraju kao jedan token (kao javac); parser ih deli kod generika.
  */
@@ -45,8 +45,8 @@ public final class JavaLexer implements LineLexer {
     }
 
     /**
-     * @param tolerant  preskače greške umesto da ih baci (za bojenje tokom kucanja)
-     * @param comments  vraća i COMMENT tokene (za bojenje)
+     *  tolerant  preskače greške umesto da ih baci (za bojenje tokom kucanja)
+     *  comments  vraća i COMMENT tokene (za bojenje)
      */
     public static List<LangToken> scan(String source, boolean tolerant, boolean comments) {
         List<LangToken> out = new ArrayList<>();

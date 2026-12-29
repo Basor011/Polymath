@@ -1,6 +1,6 @@
 package raf.pp.lang;
 
-/** Jezici koje višejezični lexer prepoznaje. Redosled je i prioritet kod izjednačenja. */
+//  Redosled je i prioritet kod izjednacenja.
 public enum Lang {
     C("C"), JAVA("JAVA"), PYTHON("PY");
 
