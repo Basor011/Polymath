@@ -12,11 +12,11 @@ import static raf.pp.lang.LangToken.Kind.*;
 
 /**
  * Izrazi za sve jezike (kompozicija). Jezik daje samo tabelu operatora;
- * tokene i dalje drži parser koji nas je napravio, pa je pozicija zajednička.
+ * tokene i dalje drži parser, pa je pozicija zajednička.
  */
 final class ExpressionParser {
     private final ParserBase p;
-    private final List<Map<String, Op>> levels;   // od najslabijeg ka najjačem vezivanju
+    private final List<Map<String, Op>> levels;   // od najslabijeg ka najjacem
     private final Map<String, Op> unary;
     private int comparisonLevel = -1;
 

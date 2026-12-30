@@ -1,7 +1,7 @@
 package raf.pp.lang;
 
 /**
- * Zajednički token za Javu i Python (kasnije i MiniC). Pozicije su 1-based.
+ * Pozicije su 1-based.
  * Ključne reči, operatori i separatori se razlikuju po lexeme-u, pa parser koristi
  * pomoćne metode: token.isKeyword("if"), token.isSymbol("(").
  */

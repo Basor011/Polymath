@@ -1,0 +1,18 @@
+int fib(int n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+public class Matematika {
+    static int nzd(int a, int b) {
+        while (a != b) {
+            if (a > b) a = a - b;
+            else b = b - a;
+        }
+        return a;
+    }
+}
+
+def main():
+    print(fib(10))
+    print(nzd(48, 18))

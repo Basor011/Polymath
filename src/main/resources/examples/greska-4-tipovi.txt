@@ -1,0 +1,7 @@
+def veci(a):
+    return a > 0
+
+int main() {
+    print(veci(1));
+    return 0;
+}

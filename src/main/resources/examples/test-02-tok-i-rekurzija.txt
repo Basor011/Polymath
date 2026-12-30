@@ -1,0 +1,40 @@
+def faktorijel(n):
+    if n <= 1:
+        return 1
+    return n * faktorijel(n - 1)
+
+def znak(x):
+    if x < 0:
+        return -1
+    elif x == 0:
+        return 0
+    else:
+        return 1
+
+def prazna():
+    pass
+
+def brojac():
+    i = 0
+    while i < 6:
+        if i == 2 or i == 4:
+            print(znak(i - 3))
+        i = i + 1
+
+int main() {
+    prazna();
+    print(faktorijel(5));
+    brojac();
+    int i = 0;
+    int suma = 0;
+    while (i < 4) {
+        int j = 0;
+        while (j < i) {
+            suma = suma + j;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    print(suma);
+    return 0;
+}

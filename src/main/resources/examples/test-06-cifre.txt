@@ -1,0 +1,22 @@
+def zbir_cifara(n):
+    zbir = 0
+    while n > 0:
+        zbir = zbir + (n - (n // 10) * 10)
+        n = n // 10
+    return zbir
+
+int obrni(int n) {
+    int rezultat = 0;
+    while (n > 0) {
+        int cifra = n - (n / 10) * 10;
+        rezultat = rezultat * 10 + cifra;
+        n = n / 10;
+    }
+    return rezultat;
+}
+
+int main() {
+    print(zbir_cifara(12345));
+    print(obrni(12345));
+    return 0;
+}

@@ -40,5 +40,9 @@ public interface LanguageSystem<T, A, S> {
     default Optional<String> generate(S analysis, String generatorId) {
         return Optional.empty();
     }
+    /** Pokreće generisani kod i vraća ono što program ispiše. */
+    default String execute(String generatedCode) {
+        throw new IllegalArgumentException("Ovaj jezik nema izvršavanje.");
+    }
     default String formatAst(A ast) { return String.valueOf(ast); }
 }

@@ -27,7 +27,7 @@ final class Segmenter {
 
     private List<Segment> run() {
         int depth = 0;                // dubina { } u C/Java kodu
-        boolean unitStart = true;     // da li sledeći token počinje novu celinu
+        boolean unitStart = true;     // da li sledeci token pocinje novu celinu
         for (LangToken token : tokens) {
             if (token.kind() == EOF) break;
             if (token.lang() == Lang.PYTHON) {
@@ -36,7 +36,7 @@ final class Segmenter {
                 unitStart = true;
                 continue;
             }
-            if (token.kind() == PREPROCESSOR) continue;          // #include nema značenje za nas
+            if (token.kind() == PREPROCESSOR) continue;          // #include nema znacenje, brise se
             Lang unit = unitStart || lang == Lang.PYTHON ? languageOf(token) : lang;
             add(unit, token);
             unitStart = false;

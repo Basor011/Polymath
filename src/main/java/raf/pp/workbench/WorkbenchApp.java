@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.geometry.Insets;
@@ -38,9 +39,10 @@ public final class WorkbenchApp extends Application {
         configuredLanguages = List.copyOf(languages);
         Application.launch(WorkbenchApp.class);
     }
-    private static <T, A> void analyze(LanguageSystem<T, A, ?> language, String source,
-                                       String lexerId, String parserId, String semanticId,
-                                       TextArea tokenOutput, TextArea astOutput, TextArea semanticOutput) {
+    private static <T, A, S> void analyze(LanguageSystem<T, A, S> language, String source,
+                                          String lexerId, String parserId, String semanticId, String generatorId,
+                                          TextArea tokenOutput, TextArea astOutput, TextArea semanticOutput,
+                                          TextArea generatedOutput) {
         List<T> tokens;
         try {
             tokens = language.lex(source, lexerId);
@@ -62,8 +64,10 @@ public final class WorkbenchApp extends Application {
         if (tree.isEmpty()) return;
         astOutput.setText(language.formatAst(tree.get()));
         try {                                         // semantička greška ide u tab Semantika, AST ostaje
-            language.analyzeSemantic(tree.get(), semanticId)
-                    .ifPresent(analysis -> semanticOutput.setText(analysis.toString()));
+            Optional<S> analysis = language.analyzeSemantic(tree.get(), semanticId);
+            if (analysis.isEmpty()) return;               // bez semantike nema ni generisanja
+            semanticOutput.setText(analysis.get().toString());
+            language.generate(analysis.get(), generatorId).ifPresent(generatedOutput::setText);
         } catch (IllegalArgumentException ex) {
             semanticOutput.setText(ex.getMessage());
             throw ex;
@@ -99,6 +103,8 @@ public final class WorkbenchApp extends Application {
         ComboBox<LanguageSystem.Choice> lexer = choices(first.lexers());
         ComboBox<LanguageSystem.Choice> parser = choices(first.parsers());
         ComboBox<LanguageSystem.Choice> analyzer = choices(first.semanticAnalyzers());
+        ComboBox<LanguageSystem.Choice> generator = choices(first.generators());
+        TextArea execution = outputArea();
 
         source.textProperty().addListener((obs, oldText, newText) -> {
             if (lexer.getValue() != null) highlight(source, languageBox.getValue(), lexer.getValue().id());
@@ -114,7 +120,7 @@ public final class WorkbenchApp extends Application {
             ast.clear();
             status.setText("Podešavanja promenjena. Pokreni analize.");
         });
-
+/*
         Button configure = new Button("Podesi analize");
         configure.setOnAction(event -> {
             LanguageSystem<?, ?, ?> language = languageBox.getValue();
@@ -124,6 +130,8 @@ public final class WorkbenchApp extends Application {
             selectedParser.setValue(parser.getValue());
             ComboBox<LanguageSystem.Choice> selectedAnalyzer = choices(language.semanticAnalyzers());
             selectedAnalyzer.setValue(analyzer.getValue());
+            ComboBox<LanguageSystem.Choice> selectedGenerator = choices(language.generators());
+            selectedGenerator.setValue(generator.getValue());
             GridPane grid = new GridPane();
             grid.setHgap(12);
             grid.setVgap(12);
@@ -131,7 +139,7 @@ public final class WorkbenchApp extends Application {
             grid.addRow(0, new Label("Leksička analiza:"), selectedLexer);
             grid.addRow(1, new Label("Sintaksna analiza:"), selectedParser);
             grid.addRow(2, new Label("Semantička analiza:"), selectedAnalyzer);
-            grid.addRow(3, new Label("Generisanje:"), choices(language.generators()));
+            grid.addRow(3, new Label("Generisanje:"), selectedGenerator);
             Dialog<Boolean> dialog = new Dialog<>();
             dialog.initOwner(stage);
             dialog.setTitle("Podesi analize");
@@ -145,9 +153,11 @@ public final class WorkbenchApp extends Application {
                 lexer.setValue(selectedLexer.getValue());
                 parser.setValue(selectedParser.getValue());
                 analyzer.setValue(selectedAnalyzer.getValue());
+                generator.setValue(selectedGenerator.getValue());
             });
         });
 
+*/
         Button run = new Button("Pokreni analize");
         run.setDefaultButton(true);
         run.setOnAction(event -> {
@@ -156,15 +166,49 @@ public final class WorkbenchApp extends Application {
             ast.clear();
             semantic.clear();
             generated.clear();
+            execution.clear();
             highlight(source, language, lexer.getValue().id());
             try {
                 analyze(language, source.getText(), lexer.getValue().id(),
-                        parser.getValue().id(), analyzer.getValue().id(), tokens, ast, semantic);
+                        parser.getValue().id(), analyzer.getValue().id(), generator.getValue().id(),
+                        tokens, ast, semantic, generated);
                 status.setText(parser.getValue().id().equals("none")
                         ? "Leksička analiza uspešna." : "Analiza uspešna.");
             } catch (IllegalArgumentException ex) {
                 status.setText(ex.getMessage());
             }
+        });
+
+        TabPane outputs = new TabPane(tab("Tokeni", tokens), tab("AST", ast),
+                tab("Semantika", semantic), tab("Generisanje", generated), tab("Izvršavanje", execution));
+
+        // Izvrši: prvo sve analize nad trenutnim tekstom, pa pokretanje u pozadini da GUI ne stane.
+        Button execute = new Button("Izvrši");
+        execute.setOnAction(event -> {
+            run.fire();
+            String code = generated.getText();
+            if (code.isEmpty()) return;   // greška je već u statusu
+            LanguageSystem<?, ?, ?> language = languageBox.getValue();
+            execute.setDisable(true);
+            status.setText("Izvršavanje...");
+            Thread.ofVirtual().start(() -> {
+                String result;
+                String message = "Program je izvršen.";
+                try {
+                    result = language.execute(code);
+                } catch (RuntimeException ex) {
+                    result = ex.getMessage();
+                    message = "Izvršavanje nije uspelo.";
+                }
+                String text = result;
+                String done = message;
+                Platform.runLater(() -> {
+                    execution.setText(text);
+                    status.setText(done);
+                    execute.setDisable(false);
+                    outputs.getSelectionModel().selectLast();
+                });
+            });
         });
 
         Button example = new Button("Učitaj primer");
@@ -192,6 +236,8 @@ public final class WorkbenchApp extends Application {
             parser.setValue(chosen.parsers().getFirst());
             analyzer.getItems().setAll(chosen.semanticAnalyzers());
             analyzer.setValue(chosen.semanticAnalyzers().getFirst());
+            generator.getItems().setAll(chosen.generators());
+            generator.setValue(chosen.generators().getFirst());
             source.replaceText(chosen.sample());
             stage.setTitle(chosen.name() + " - leksička analiza");
             run.fire();
@@ -200,17 +246,16 @@ public final class WorkbenchApp extends Application {
         // Padajući meni jezika se vidi samo ako je priključeno više od jednog jezika.
         Node languagePicker = languages.size() > 1
                 ? new HBox(6, new Label("Jezik:"), languageBox) : new Label(first.name());
-        HBox toolbar = new HBox(10, languagePicker, configure, run, example);
+       // HBox toolbar = new HBox(10, languagePicker, configure, run, execute, example);
+        HBox toolbar = new HBox(10, languagePicker, run, execute, example);
         toolbar.setPadding(new Insets(10));
-        TabPane outputs = new TabPane(tab("Tokeni", tokens), tab("AST", ast),
-                tab("Semantika", semantic), tab("Generisanje", generated));
         VirtualizedScrollPane<CodeArea> sourceScroll = new VirtualizedScrollPane<>(source);
         IntegerProperty sourceSize = new SimpleIntegerProperty(14);
         IntegerProperty outputSize = new SimpleIntegerProperty(13);
         sourceSize.addListener((obs, oldSize, size) ->
                 source.setStyle("-fx-font-size: " + size + "px;"));
         outputSize.addListener((obs, oldSize, size) -> {
-            for (TextArea area : List.of(tokens, ast, semantic, generated)) {
+            for (TextArea area : List.of(tokens, ast, semantic, generated, execution)) {
                 area.setStyle("-fx-font-family: Consolas; -fx-font-size: " + size + "px;");
             }
         });

@@ -1,0 +1,19 @@
+def paran(n: int) -> bool:
+    if n == 0:
+        return True
+    return neparan(n - 1)
+
+public class Parnost {
+    static boolean neparan(int n) {
+        if (n == 0) return false;
+        return paran(n - 1);
+    }
+
+    public static void main(String[] args) {
+        String naslov = "parnost";
+        System.out.println(naslov);
+        System.out.println(paran(10));
+        System.out.println(neparan(7));
+        System.out.println(paran(7));
+    }
+}

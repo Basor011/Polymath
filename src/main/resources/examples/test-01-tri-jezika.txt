@@ -1,0 +1,32 @@
+#include <stdio.h>
+
+// Python funkcije (kvadrat vraća int, veliki vraća bool)
+def kvadrat(x):
+    return x * x
+
+def veliki(n: int) -> bool:
+    return n > 10
+
+public class Pomocna {
+    static int zbir(int a, int b) {
+        return a + b;
+    }
+
+    static void ispisi(String poruka) {
+        System.out.println(poruka);
+    }
+}
+
+/* C: main poziva funkcije iz sva tri jezika */
+int main() {
+    int x = zbir(kvadrat(3), 4);
+    bool v = veliki(x);
+    printf(x);
+    print(v);
+    if (v) {
+        ispisi("veliko");
+    } else {
+        ispisi("malo");
+    }
+    return 0;
+}
